@@ -20,6 +20,7 @@
           colors: {
             emeraldDeep: '#0f3d2e',
             emeraldSoft: '#195440',
+            sage: '#8fa395',
             ivory: '#faf7f2',
             ivoryDark: '#f2ece1',
             gold: '#c5a059',
@@ -55,6 +56,19 @@
 
     @keyframes shimmer {
       to { background-position: 200% center; }
+    }
+
+    /* Top Scroll Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #9e7d3d, #dfbe7e, #c5a059);
+      z-index: 60;
+      transition: width 0.08s linear;
+      box-shadow: 0 0 8px rgba(197, 160, 89, 0.55);
     }
 
     /* Opening Curtain / Envelope Overlay */
@@ -101,7 +115,7 @@
       animation: pulseRing 2.2s ease-out infinite;
     }
 
-    /* Floating Gold Particles Canvas */
+    /* Canvases */
     #particles-canvas {
       position: absolute;
       inset: 0;
@@ -110,6 +124,15 @@
       pointer-events: none;
       z-index: 1;
     }
+    #petals-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #petals-canvas { z-index: 25; }
+    #confetti-canvas { z-index: 70; }
 
     /* Scroll Reveal Animations */
     .reveal {
@@ -142,6 +165,66 @@
       transform: translateY(0);
     }
 
+    /* Countdown Tick / Flip Pulse */
+    @keyframes tickPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.12); color: #faf7f2; }
+      100% { transform: scale(1); }
+    }
+    .tick-pop {
+      animation: tickPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 3D Tilt Cards */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+    .tilt-card:hover {
+      box-shadow: 0 24px 50px -15px rgba(15, 61, 46, 0.16);
+    }
+
+    /* Button Ripple Effect */
+    .btn-ripple {
+      position: relative;
+      overflow: hidden;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      background-color: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Sticky Minimal Navigation Pill */
+    #sticky-nav {
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sticky-nav.nav-hidden {
+      opacity: 0;
+      transform: translate(-50%, -24px);
+      pointer-events: none;
+    }
+    #sticky-nav.nav-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    /* Timeline Animated Progress Line */
+    #timeline-progress-fill {
+      transition: height 0.15s ease-out;
+    }
+
     /* Audio equalizer bars */
     @keyframes eqBar {
       0%, 100% { height: 5px; }
@@ -160,16 +243,51 @@
       background-image: radial-gradient(rgba(15, 61, 46, 0.03) 1px, transparent 0);
       background-size: 24px 24px;
     }
+
+    /* Wish Card Entrance */
+    @keyframes wishEnter {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .wish-enter {
+      animation: wishEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Toast Notification */
+    #toast {
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body class="paper-bg antialiased selection:bg-gold/30 selection:text-emeraldDeep">
+
+  <!-- TOP SCROLL PROGRESS BAR -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- FALLING PETALS / BOTANICAL SPARKLES CANVAS -->
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+
+  <!-- CONFETTI BURST CANVAS (Opening & RSVP) -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- STICKY MINIMAL NAVIGATION PILL -->
+  <nav id="sticky-nav" aria-label="Primary Navigation"
+    class="nav-hidden fixed top-5 left-1/2 z-40 px-2 py-2 rounded-full bg-emeraldDeep/90 border border-gold/40 shadow-2xl backdrop-blur-md flex items-center gap-1 sm:gap-2">
+    <a href="#events" class="px-3 py-1.5 rounded-full font-sans text-[10px] sm:text-xs uppercase tracking-[0.16em] text-ivory/90 hover:text-goldLight hover:bg-white/10 transition">Events</a>
+    <a href="#story" class="px-3 py-1.5 rounded-full font-sans text-[10px] sm:text-xs uppercase tracking-[0.16em] text-ivory/90 hover:text-goldLight hover:bg-white/10 transition">Story</a>
+    <a href="#gallery" class="px-3 py-1.5 rounded-full font-sans text-[10px] sm:text-xs uppercase tracking-[0.16em] text-ivory/90 hover:text-goldLight hover:bg-white/10 transition">Gallery</a>
+    <a href="#wishes" class="px-3 py-1.5 rounded-full font-sans text-[10px] sm:text-xs uppercase tracking-[0.16em] text-ivory/90 hover:text-goldLight hover:bg-white/10 transition">Wishes</a>
+    <button onclick="openRsvpModal()"
+      class="px-4 py-1.5 rounded-full bg-gold text-emeraldDeep font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] hover:bg-goldLight transition cursor-pointer">
+      RSVP
+    </button>
+  </nav>
 
   <!-- 1. INTERACTIVE OPENING ENVELOPE / CURTAIN SCREEN -->
   <div id="curtain-overlay" class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden">
     <!-- Left Curtain Panel -->
     <div class="curtain-panel curtain-left absolute top-0 left-0 w-1/2 h-full bg-emeraldDeep border-r border-gold/40 flex items-center justify-end pr-4 sm:pr-10">
       <div class="absolute inset-4 sm:inset-8 border border-gold/25 border-r-0 pointer-events-none"></div>
-      <!-- Botanical Corner SVG Left -->
       <svg class="absolute top-6 left-6 w-20 h-20 sm:w-28 sm:h-28 text-gold/30" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
         <path d="M5 95 C 5 45, 45 5, 95 5" />
         <path d="M18 65 C 22 45, 35 35, 50 38" />
@@ -182,7 +300,6 @@
     <!-- Right Curtain Panel -->
     <div class="curtain-panel curtain-right absolute top-0 right-0 w-1/2 h-full bg-emeraldDeep border-l border-gold/40 flex items-center justify-start pl-4 sm:pl-10">
       <div class="absolute inset-4 sm:inset-8 border border-gold/25 border-l-0 pointer-events-none"></div>
-      <!-- Botanical Corner SVG Right -->
       <svg class="absolute bottom-6 right-6 w-20 h-20 sm:w-28 sm:h-28 text-gold/30 rotate-180" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
         <path d="M5 95 C 5 45, 45 5, 95 5" />
         <path d="M18 65 C 22 45, 35 35, 50 38" />
@@ -212,24 +329,38 @@
     </div>
   </div>
 
-  <!-- FLOATING AUDIO TOGGLE BUTTON -->
-  <button id="audio-toggle" aria-label="Toggle ambient music" title="Toggle Ambient Music"
-    class="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-emeraldDeep/95 border border-gold/60 text-goldLight shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform backdrop-blur-sm">
-    <div id="eq-icon" class="flex items-end gap-[3px] h-4">
-      <span class="eq-bar bar-1 w-[2.5px] bg-goldLight rounded-full"></span>
-      <span class="eq-bar bar-2 w-[2.5px] bg-goldLight rounded-full"></span>
-      <span class="eq-bar bar-3 w-[2.5px] bg-goldLight rounded-full"></span>
-    </div>
-  </button>
+  <!-- FLOATING AUDIO & SHARE CONTROLS -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col gap-3">
+    <button id="share-btn" aria-label="Share Invitation" title="Share Invitation"
+      class="w-12 h-12 rounded-full bg-ivory/95 border border-gold/60 text-emeraldDeep shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform backdrop-blur-sm cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+      </svg>
+    </button>
+
+    <button id="audio-toggle" aria-label="Toggle ambient music" title="Toggle Ambient Music"
+      class="w-12 h-12 rounded-full bg-emeraldDeep/95 border border-gold/60 text-goldLight shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform backdrop-blur-sm cursor-pointer">
+      <div id="eq-icon" class="flex items-end gap-[3px] h-4">
+        <span class="eq-bar bar-1 w-[2.5px] bg-goldLight rounded-full"></span>
+        <span class="eq-bar bar-2 w-[2.5px] bg-goldLight rounded-full"></span>
+        <span class="eq-bar bar-3 w-[2.5px] bg-goldLight rounded-full"></span>
+      </div>
+    </button>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none z-50 px-5 py-2.5 rounded-full bg-emeraldDeep text-ivory border border-gold/50 shadow-2xl font-sans text-xs tracking-wide">
+    Invitation link copied!
+  </div>
 
   <!-- 2. HERO SECTION -->
-  <header class="relative min-h-screen flex flex-col items-center justify-center px-5 py-16 overflow-hidden">
+  <header id="hero" class="relative min-h-screen flex flex-col items-center justify-center px-5 py-16 overflow-hidden">
     <!-- Subtle Gold Particles -->
     <canvas id="particles-canvas"></canvas>
 
     <!-- Delicate Botanical Arch Card -->
     <div class="relative z-10 w-full max-w-md sm:max-w-lg mx-auto bg-ivory/85 backdrop-blur-sm border border-gold/50 arch-frame px-7 sm:px-12 pt-16 sm:pt-20 pb-12 sm:pb-14 text-center shadow-[0_20px_60px_-15px_rgba(15,61,46,0.12)]">
-      <!-- Inner Arch Line -->
       <div class="absolute inset-2.5 sm:inset-3 border border-gold/30 arch-frame pointer-events-none"></div>
 
       <!-- Top Lotus / Botanical Ornament SVG -->
@@ -268,15 +399,27 @@
         The Palm Courtyard &bull; Kochi
       </p>
 
+      <!-- Action Buttons -->
       <div class="hero-item mt-9 flex flex-col sm:flex-row items-center justify-center gap-3" style="transition-delay: 1s;">
         <button onclick="openRsvpModal()"
-          class="w-full sm:w-auto px-8 py-3 rounded-full bg-emeraldDeep text-ivory font-sans text-xs uppercase tracking-[0.22em] hover:bg-emeraldSoft transition shadow-lg shadow-emeraldDeep/20 cursor-pointer">
+          class="btn-ripple w-full sm:w-auto px-8 py-3 rounded-full bg-emeraldDeep text-ivory font-sans text-xs uppercase tracking-[0.22em] hover:bg-emeraldSoft transition shadow-lg shadow-emeraldDeep/20 cursor-pointer">
           RSVP Now
         </button>
         <a href="#events"
-          class="w-full sm:w-auto px-7 py-3 rounded-full border border-gold text-emeraldDeep font-sans text-xs uppercase tracking-[0.22em] hover:bg-gold/10 transition">
+          class="btn-ripple w-full sm:w-auto px-7 py-3 rounded-full border border-gold text-emeraldDeep font-sans text-xs uppercase tracking-[0.22em] hover:bg-gold/10 transition">
           Event Details
         </a>
+      </div>
+
+      <!-- Save the Date / Add to Calendar (.ics) -->
+      <div class="hero-item mt-4 flex justify-center" style="transition-delay: 1.12s;">
+        <button id="add-calendar-btn"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-goldDark hover:text-emeraldDeep hover:bg-gold/10 font-sans text-[11px] uppercase tracking-[0.2em] transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Add to Calendar (.ics)
+        </button>
       </div>
     </div>
 
@@ -300,19 +443,19 @@
 
       <div id="countdown" class="grid grid-cols-4 gap-3 sm:gap-6 max-w-xl mx-auto">
         <div class="bg-emeraldSoft/50 border border-gold/35 rounded-2xl py-5 px-2 backdrop-blur-sm">
-          <div id="cd-days" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight">00</div>
+          <div id="cd-days" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight transition-transform">00</div>
           <div class="font-sans text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ivory/75 mt-2">Days</div>
         </div>
         <div class="bg-emeraldSoft/50 border border-gold/35 rounded-2xl py-5 px-2 backdrop-blur-sm">
-          <div id="cd-hours" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight">00</div>
+          <div id="cd-hours" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight transition-transform">00</div>
           <div class="font-sans text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ivory/75 mt-2">Hours</div>
         </div>
         <div class="bg-emeraldSoft/50 border border-gold/35 rounded-2xl py-5 px-2 backdrop-blur-sm">
-          <div id="cd-minutes" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight">00</div>
+          <div id="cd-minutes" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight transition-transform">00</div>
           <div class="font-sans text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ivory/75 mt-2">Mins</div>
         </div>
         <div class="bg-emeraldSoft/50 border border-gold/35 rounded-2xl py-5 px-2 backdrop-blur-sm">
-          <div id="cd-seconds" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight">00</div>
+          <div id="cd-seconds" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight transition-transform">00</div>
           <div class="font-sans text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ivory/75 mt-2">Secs</div>
         </div>
       </div>
@@ -330,7 +473,7 @@
 
       <div class="grid md:grid-cols-2 gap-8">
         <!-- Event 1: Wedding Ceremony -->
-        <article class="reveal reveal-delay-1 bg-white/80 border border-gold/40 rounded-3xl p-8 sm:p-10 text-center shadow-[0_15px_40px_-15px_rgba(15,61,46,0.08)] hover:border-gold transition duration-300 relative overflow-hidden">
+        <article class="tilt-card reveal reveal-delay-1 bg-white/85 border border-gold/40 rounded-3xl p-8 sm:p-10 text-center shadow-[0_15px_40px_-15px_rgba(15,61,46,0.08)] hover:border-gold relative overflow-hidden">
           <div class="w-14 h-14 mx-auto rounded-full bg-ivoryDark border border-gold/40 flex items-center justify-center mb-6 text-goldDark">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-2.5 3.5-5 6.5-5 10a5 5 0 0010 0c0-3.5-2.5-6.5-5-10z" />
@@ -345,6 +488,13 @@
             <p><span class="font-semibold text-emeraldDeep">Time:</span> 5:00 PM onwards</p>
             <p><span class="font-semibold text-emeraldDeep">Venue:</span> The Palm Courtyard, Kochi</p>
             <p><span class="font-semibold text-emeraldDeep">Dress Code:</span> Traditional / Festive Formal</p>
+            <!-- Color Palette Swatches -->
+            <div class="pt-2 flex items-center justify-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emeraldDeep border border-gold/50 shadow-sm" title="Emerald"></span>
+              <span class="w-5 h-5 rounded-full bg-ivory border border-gold/60 shadow-sm" title="Ivory"></span>
+              <span class="w-5 h-5 rounded-full bg-gold border border-ivory shadow-sm" title="Brushed Gold"></span>
+              <span class="w-5 h-5 rounded-full bg-sage border border-gold/40 shadow-sm" title="Sage"></span>
+            </div>
           </div>
 
           <button onclick="openRsvpModal()"
@@ -357,7 +507,7 @@
         </article>
 
         <!-- Event 2: Reception -->
-        <article class="reveal reveal-delay-2 bg-white/80 border border-gold/40 rounded-3xl p-8 sm:p-10 text-center shadow-[0_15px_40px_-15px_rgba(15,61,46,0.08)] hover:border-gold transition duration-300 relative overflow-hidden">
+        <article class="tilt-card reveal reveal-delay-2 bg-white/85 border border-gold/40 rounded-3xl p-8 sm:p-10 text-center shadow-[0_15px_40px_-15px_rgba(15,61,46,0.08)] hover:border-gold relative overflow-hidden">
           <div class="w-14 h-14 mx-auto rounded-full bg-ivoryDark border border-gold/40 flex items-center justify-center mb-6 text-goldDark">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-4-9a4 4 0 108 0V5H8v7z" />
@@ -371,6 +521,13 @@
             <p><span class="font-semibold text-emeraldDeep">Time:</span> 7:30 PM onwards</p>
             <p><span class="font-semibold text-emeraldDeep">Venue:</span> The Palm Courtyard, Kochi</p>
             <p><span class="font-semibold text-emeraldDeep">Dress Code:</span> Traditional / Festive Formal</p>
+            <!-- Color Palette Swatches -->
+            <div class="pt-2 flex items-center justify-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emeraldDeep border border-gold/50 shadow-sm" title="Emerald"></span>
+              <span class="w-5 h-5 rounded-full bg-ivory border border-gold/60 shadow-sm" title="Ivory"></span>
+              <span class="w-5 h-5 rounded-full bg-gold border border-ivory shadow-sm" title="Brushed Gold"></span>
+              <span class="w-5 h-5 rounded-full bg-sage border border-gold/40 shadow-sm" title="Sage"></span>
+            </div>
           </div>
 
           <a href="https://maps.google.com/?q=Kochi,Kerala" target="_blank" rel="noopener noreferrer"
@@ -386,7 +543,7 @@
   </section>
 
   <!-- 5. OUR STORY TIMELINE -->
-  <section class="py-20 sm:py-24 px-5 bg-ivoryDark/70 border-y border-gold/20">
+  <section id="story" class="py-20 sm:py-24 px-5 bg-ivoryDark/70 border-y border-gold/20">
     <div class="max-w-3xl mx-auto">
       <div class="text-center mb-16 reveal">
         <p class="font-sans text-[11px] uppercase tracking-[0.3em] text-goldDark mb-2">Journey of Love</p>
@@ -394,9 +551,11 @@
         <div class="w-16 h-px bg-gold mx-auto mt-4"></div>
       </div>
 
-      <div class="relative border-l border-gold/50 ml-4 sm:ml-1/2 sm:border-l-0 space-y-12">
-        <!-- Center vertical line on desktop -->
-        <div class="hidden sm:block absolute left-1/2 top-0 bottom-0 w-px bg-gold/50 -translate-x-1/2"></div>
+      <div id="timeline-container" class="relative ml-4 sm:ml-0 space-y-12">
+        <!-- Base Track Line -->
+        <div class="absolute left-0 sm:left-1/2 top-0 bottom-0 w-px bg-gold/25 sm:-translate-x-1/2"></div>
+        <!-- Scroll-Linked Animated Progress Line -->
+        <div id="timeline-progress-fill" class="absolute left-0 sm:left-1/2 top-0 w-[2px] h-0 bg-gradient-to-b from-goldDark via-gold to-goldLight sm:-translate-x-1/2"></div>
 
         <!-- Milestone 1 -->
         <div class="reveal relative pl-8 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10 items-center">
@@ -408,7 +567,7 @@
             </p>
           </div>
           <div class="hidden sm:block"></div>
-          <span class="absolute -left-[7px] sm:left-1/2 sm:-translate-x-1/2 top-1.5 w-3.5 h-3.5 rounded-full bg-gold border-2 border-ivory shadow"></span>
+          <span class="absolute -left-[6.5px] sm:left-1/2 sm:-translate-x-1/2 top-1.5 w-3.5 h-3.5 rounded-full bg-gold border-2 border-ivory shadow"></span>
         </div>
 
         <!-- Milestone 2 -->
@@ -421,7 +580,7 @@
               Beneath a golden sunset by the backwaters, Alan asked the easiest question Anita ever answered.
             </p>
           </div>
-          <span class="absolute -left-[7px] sm:left-1/2 sm:-translate-x-1/2 top-1.5 w-3.5 h-3.5 rounded-full bg-gold border-2 border-ivory shadow"></span>
+          <span class="absolute -left-[6.5px] sm:left-1/2 sm:-translate-x-1/2 top-1.5 w-3.5 h-3.5 rounded-full bg-gold border-2 border-ivory shadow"></span>
         </div>
 
         <!-- Milestone 3 -->
@@ -434,14 +593,14 @@
             </p>
           </div>
           <div class="hidden sm:block"></div>
-          <span class="absolute -left-[7px] sm:left-1/2 sm:-translate-x-1/2 top-1.5 w-3.5 h-3.5 rounded-full bg-emeraldDeep border-2 border-gold shadow"></span>
+          <span class="absolute -left-[6.5px] sm:left-1/2 sm:-translate-x-1/2 top-1.5 w-3.5 h-3.5 rounded-full bg-emeraldDeep border-2 border-gold shadow"></span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 6. PHOTO GALLERY GRID -->
-  <section class="py-20 sm:py-24 px-5">
+  <!-- 6. PHOTO GALLERY GRID WITH LIGHTBOX -->
+  <section id="gallery" class="py-20 sm:py-24 px-5">
     <div class="max-w-5xl mx-auto">
       <div class="text-center mb-14 reveal">
         <p class="font-sans text-[11px] uppercase tracking-[0.3em] text-goldDark mb-2">Captured Moments</p>
@@ -450,36 +609,71 @@
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-        <div class="reveal group relative overflow-hidden rounded-2xl border border-gold/30 aspect-[4/5] bg-ivoryDark">
+        <button type="button" data-index="0"
+          class="gallery-item reveal group relative overflow-hidden rounded-2xl border border-gold/30 aspect-[4/5] bg-ivoryDark cursor-pointer text-left">
           <img src="https://placehold.co/600x750/0f3d2e/dfbe7e?text=Alan+%26+Anita+I"
                onerror="this.src='https://placehold.co/600x750/0f3d2e/dfbe7e?text=Gallery+1'"
-               alt="Alan and Anita Portrait 1"
+               alt="Golden Hour"
                class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
-          <div class="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/30 transition duration-500 flex items-end p-4">
+          <div class="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/35 transition duration-500 flex items-end p-4">
             <span class="font-serif italic text-ivory opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition duration-500 text-lg">Golden Hour</span>
           </div>
-        </div>
+        </button>
 
-        <div class="reveal reveal-delay-1 group relative overflow-hidden rounded-2xl border border-gold/30 aspect-[4/5] bg-ivoryDark">
+        <button type="button" data-index="1"
+          class="gallery-item reveal reveal-delay-1 group relative overflow-hidden rounded-2xl border border-gold/30 aspect-[4/5] bg-ivoryDark cursor-pointer text-left">
           <img src="https://placehold.co/600x750/195440/faf7f2?text=Alan+%26+Anita+II"
                onerror="this.src='https://placehold.co/600x750/195440/faf7f2?text=Gallery+2'"
-               alt="Alan and Anita Portrait 2"
+               alt="The Promise"
                class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
-          <div class="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/30 transition duration-500 flex items-end p-4">
+          <div class="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/35 transition duration-500 flex items-end p-4">
             <span class="font-serif italic text-ivory opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition duration-500 text-lg">The Promise</span>
           </div>
-        </div>
+        </button>
 
-        <div class="reveal reveal-delay-2 group relative overflow-hidden rounded-2xl border border-gold/30 aspect-[4/5] bg-ivoryDark col-span-2 md:col-span-1">
+        <button type="button" data-index="2"
+          class="gallery-item reveal reveal-delay-2 group relative overflow-hidden rounded-2xl border border-gold/30 aspect-[4/5] bg-ivoryDark col-span-2 md:col-span-1 cursor-pointer text-left">
           <img src="https://placehold.co/600x750/c5a059/0f3d2e?text=Alan+%26+Anita+III"
                onerror="this.src='https://placehold.co/600x750/c5a059/0f3d2e?text=Gallery+3'"
-               alt="Alan and Anita Portrait 3"
+               alt="Together Always"
                class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
-          <div class="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/30 transition duration-500 flex items-end p-4">
+          <div class="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/35 transition duration-500 flex items-end p-4">
             <span class="font-serif italic text-ivory opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition duration-500 text-lg">Together Always</span>
           </div>
-        </div>
+        </button>
       </div>
+    </div>
+  </section>
+
+  <!-- 7. LIVE GUEST WISHES / BLESSINGS WALL -->
+  <section id="wishes" class="py-20 sm:py-24 px-5 bg-ivoryDark/60 border-t border-gold/20">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12 reveal">
+        <p class="font-sans text-[11px] uppercase tracking-[0.3em] text-goldDark mb-2">Words of Love</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-emeraldDeep">Wishes &amp; Blessings</h2>
+        <div class="w-16 h-px bg-gold mx-auto mt-4"></div>
+      </div>
+
+      <!-- Wish Submission Form -->
+      <form id="wish-form" class="reveal max-w-xl mx-auto bg-white/85 border border-gold/40 rounded-3xl p-6 sm:p-8 shadow-sm mb-12 space-y-4">
+        <div>
+          <label for="wish-name" class="block font-sans text-xs uppercase tracking-[0.15em] text-emeraldDeep mb-1.5">Your Name</label>
+          <input id="wish-name" type="text" required placeholder="e.g., Meera &amp; Karthik"
+            class="w-full px-4 py-2.5 rounded-xl bg-ivory/60 border border-gold/40 text-emeraldDeep font-sans text-sm focus:outline-none focus:border-emeraldDeep transition" />
+        </div>
+        <div>
+          <label for="wish-message" class="block font-sans text-xs uppercase tracking-[0.15em] text-emeraldDeep mb-1.5">Your Blessing or Wish</label>
+          <textarea id="wish-message" rows="3" required placeholder="Write a warm note for Alan &amp; Anita..."
+            class="w-full px-4 py-2.5 rounded-xl bg-ivory/60 border border-gold/40 text-emeraldDeep font-sans text-sm focus:outline-none focus:border-emeraldDeep transition resize-none"></textarea>
+        </div>
+        <button type="submit"
+          class="btn-ripple w-full py-3 rounded-full bg-emeraldDeep text-ivory font-sans text-xs uppercase tracking-[0.22em] hover:bg-emeraldSoft transition shadow cursor-pointer">
+          Post Blessing
+        </button>
+      </form>
+
+      <!-- Wishes Grid -->
+      <div id="wishes-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </div>
   </section>
 
@@ -492,7 +686,7 @@
         Please let us know if you will be able to join us in celebrating our special day.
       </p>
       <button onclick="openRsvpModal()"
-        class="px-9 py-3.5 rounded-full bg-gold text-emeraldDeep font-sans text-xs font-semibold uppercase tracking-[0.22em] hover:bg-goldLight transition shadow-lg cursor-pointer">
+        class="btn-ripple px-9 py-3.5 rounded-full bg-gold text-emeraldDeep font-sans text-xs font-semibold uppercase tracking-[0.22em] hover:bg-goldLight transition shadow-lg cursor-pointer">
         Respond to Invitation
       </button>
 
@@ -503,7 +697,36 @@
     </div>
   </footer>
 
-  <!-- 7. INTERACTIVE RSVP MODAL -->
+  <!-- LIGHTBOX MODAL -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emeraldDeep/90 backdrop-blur-md p-4">
+    <button id="lb-close" aria-label="Close gallery"
+      class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 text-ivory hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <button id="lb-prev" aria-label="Previous photo"
+      class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-ivory hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <div class="max-w-lg w-full text-center">
+      <img id="lb-img" src="" alt="" class="w-full max-h-[75vh] object-contain rounded-2xl border border-gold/40 shadow-2xl mx-auto transition-opacity duration-300" />
+      <p id="lb-caption" class="font-serif italic text-goldLight text-2xl mt-4"></p>
+    </div>
+
+    <button id="lb-next" aria-label="Next photo"
+      class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-ivory hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- 8. INTERACTIVE RSVP MODAL -->
   <div id="rsvp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-emeraldDeep/70 backdrop-blur-sm">
     <div class="relative w-full max-w-md bg-ivory border border-gold/50 rounded-3xl p-7 sm:p-9 shadow-2xl">
       <button onclick="closeRsvpModal()" aria-label="Close RSVP modal"
@@ -513,7 +736,6 @@
         </svg>
       </button>
 
-      <!-- RSVP Form View -->
       <div id="rsvp-form-container">
         <p class="font-sans text-[10px] uppercase tracking-[0.3em] text-goldDark text-center mb-1">Join Our Celebration</p>
         <h3 class="font-display text-3xl text-emeraldDeep text-center mb-6">RSVP</h3>
@@ -555,14 +777,19 @@
             </select>
           </div>
 
+          <div>
+            <label for="guest-note" class="block font-sans text-xs uppercase tracking-[0.15em] text-emeraldDeep mb-1.5">Dietary Note or Song Request <span class="normal-case text-goldDark">(Optional)</span></label>
+            <input id="guest-note" type="text" placeholder="e.g., Vegetarian / Play a classic melody!"
+              class="w-full px-4 py-3 rounded-xl bg-white border border-gold/40 text-emeraldDeep font-sans text-sm focus:outline-none focus:border-emeraldDeep transition" />
+          </div>
+
           <button type="submit"
-            class="w-full mt-2 py-3.5 rounded-full bg-emeraldDeep text-ivory font-sans text-xs uppercase tracking-[0.22em] hover:bg-emeraldSoft transition shadow-lg cursor-pointer">
+            class="btn-ripple w-full mt-2 py-3.5 rounded-full bg-emeraldDeep text-ivory font-sans text-xs uppercase tracking-[0.22em] hover:bg-emeraldSoft transition shadow-lg cursor-pointer">
             Send RSVP
           </button>
         </form>
       </div>
 
-      <!-- RSVP Confirmation View -->
       <div id="rsvp-success" class="hidden text-center py-6">
         <div class="w-16 h-16 mx-auto rounded-full bg-emeraldDeep/10 border border-gold flex items-center justify-center mb-5 text-emeraldDeep">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -582,6 +809,78 @@
   </div>
 
   <script>
+    // --- Utility: Toast Notification ---
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-6');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-6');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    // --- Confetti / Gold Sparkle Burst Engine ---
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRunning = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti(count = 75) {
+      resizeConfetti();
+      const colors = ['#c5a059', '#dfbe7e', '#0f3d2e', '#faf7f2', '#9e7d3d'];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 140,
+          y: confettiCanvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 12,
+          vy: Math.random() * -11 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.2,
+          gravity: 0.24,
+          alpha: 1
+        });
+      }
+      if (!confettiRunning) {
+        confettiRunning = true;
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach(p => {
+        p.vy += p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.rotSpeed;
+        p.alpha -= 0.008;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.alpha);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rotation);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+      confettiPieces = confettiPieces.filter(p => p.alpha > 0 && p.y < confettiCanvas.height + 40);
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRunning = false;
+      }
+    }
+
     // 1. Opening Curtain / Wax Seal Interaction
     const curtainOverlay = document.getElementById('curtain-overlay');
     const openBtn = document.getElementById('open-invitation-btn');
@@ -589,9 +888,10 @@
     openBtn.addEventListener('click', () => {
       curtainOverlay.classList.add('opened');
       document.body.classList.add('invitation-open');
+      launchConfetti(60);
     });
 
-    // 2. Floating Subtle Gold Particles Canvas
+    // 2. Hero Floating Subtle Gold Particles Canvas
     const canvas = document.getElementById('particles-canvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
@@ -603,7 +903,7 @@
 
     function initParticles() {
       particles = [];
-      const count = Math.min(36, Math.floor(canvas.width / 25));
+      const count = Math.min(38, Math.floor(canvas.width / 24));
       for (let i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * canvas.width,
@@ -633,29 +933,127 @@
       requestAnimationFrame(animateParticles);
     }
 
+    // --- Falling Botanical Petals / Gold Sparkles Canvas ---
+    const petalsCanvas = document.getElementById('petals-canvas');
+    const pCtx = petalsCanvas.getContext('2d');
+    let petals = [];
+
+    function resizePetals() {
+      petalsCanvas.width = window.innerWidth;
+      petalsCanvas.height = window.innerHeight;
+    }
+
+    function initPetals() {
+      petals = [];
+      const count = Math.min(18, Math.floor(window.innerWidth / 75));
+      for (let i = 0; i < count; i++) {
+        petals.push({
+          x: Math.random() * petalsCanvas.width,
+          y: Math.random() * petalsCanvas.height,
+          w: Math.random() * 8 + 5,
+          h: Math.random() * 5 + 3,
+          speedY: Math.random() * 0.65 + 0.35,
+          speedX: Math.random() * 0.6 - 0.3,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.025,
+          color: Math.random() > 0.45 ? 'rgba(197, 160, 89, 0.28)' : 'rgba(143, 163, 149, 0.25)'
+        });
+      }
+    }
+
+    function animatePetals() {
+      pCtx.clearRect(0, 0, petalsCanvas.width, petalsCanvas.height);
+      petals.forEach(p => {
+        pCtx.save();
+        pCtx.translate(p.x, p.y);
+        pCtx.rotate(p.angle);
+        pCtx.fillStyle = p.color;
+        pCtx.beginPath();
+        pCtx.ellipse(0, 0, p.w, p.h, 0, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.restore();
+
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(p.angle) * 0.25;
+        p.angle += p.spin;
+
+        if (p.y > petalsCanvas.height + 20) {
+          p.y = -20;
+          p.x = Math.random() * petalsCanvas.width;
+        }
+      });
+      requestAnimationFrame(animatePetals);
+    }
+
     window.addEventListener('resize', () => {
       resizeCanvas();
       initParticles();
+      resizePetals();
+      initPetals();
+      resizeConfetti();
     });
 
-    // 3. Live Countdown Timer to October 18, 2027, 5:00 PM IST
+    // --- Scroll Progress Bar, Sticky Nav & Timeline Progress Line ---
+    const scrollProgressBar = document.getElementById('scroll-progress');
+    const stickyNav = document.getElementById('sticky-nav');
+    const heroSection = document.getElementById('hero');
+    const timelineContainer = document.getElementById('timeline-container');
+    const timelineFill = document.getElementById('timeline-progress-fill');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      scrollProgressBar.style.width = `${progress}%`;
+
+      // Sticky Nav visibility
+      if (scrollTop > heroSection.offsetHeight * 0.65) {
+        stickyNav.classList.remove('nav-hidden');
+        stickyNav.classList.add('nav-visible');
+      } else {
+        stickyNav.classList.add('nav-hidden');
+        stickyNav.classList.remove('nav-visible');
+      }
+
+      // Timeline animated fill
+      const rect = timelineContainer.getBoundingClientRect();
+      const windowH = window.innerHeight;
+      const visible = Math.min(rect.height, Math.max(0, windowH * 0.65 - rect.top));
+      const pct = rect.height > 0 ? (visible / rect.height) * 100 : 0;
+      timelineFill.style.height = `${pct}%`;
+    }, { passive: true });
+
+    // 3. Live Countdown Timer to October 18, 2027, 5:00 PM IST with Tick Animation
     const targetDate = new Date('October 18, 2027 17:00:00 GMT+0530').getTime();
+    let prevSecs = null;
+
+    function updateElementWithPop(id, value) {
+      const el = document.getElementById(id);
+      const formatted = String(value).padStart(2, '0');
+      if (el.textContent !== formatted) {
+        el.textContent = formatted;
+        el.classList.remove('tick-pop');
+        void el.offsetWidth;
+        el.classList.add('tick-pop');
+      }
+    }
 
     function updateCountdown() {
       const now = Date.now();
       const diff = Math.max(0, targetDate - now);
-
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diff / (1000 * 60)) % 60);
       const secs = Math.floor((diff / 1000) % 60);
 
-      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
-      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
-      document.getElementById('cd-minutes').textContent = String(mins).padStart(2, '0');
-      document.getElementById('cd-seconds').textContent = String(secs).padStart(2, '0');
+      updateElementWithPop('cd-days', days);
+      updateElementWithPop('cd-hours', hours);
+      updateElementWithPop('cd-minutes', mins);
+      if (prevSecs !== secs) {
+        updateElementWithPop('cd-seconds', secs);
+        prevSecs = secs;
+      }
     }
-
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
@@ -666,9 +1064,199 @@
           entry.target.classList.add('visible');
         }
       });
-    }, { threshold: 0.15 });
-
+    }, { threshold: 0.14 });
     document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // --- 3D Tilt Hover Effect on Event Cards ---
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateX = ((y / rect.height) - 0.5) * -10;
+        const rotateY = ((x / rect.width) - 0.5) * 10;
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    });
+
+    // --- Button Ripple Effect ---
+    document.querySelectorAll('.btn-ripple').forEach(btn => {
+      btn.addEventListener('click', function (e) {
+        const circle = document.createElement('span');
+        const diameter = Math.max(this.clientWidth, this.clientHeight);
+        const rect = this.getBoundingClientRect();
+        circle.style.width = circle.style.height = `${diameter}px`;
+        circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
+        circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
+        circle.classList.add('ripple-wave');
+        const existing = this.querySelector('.ripple-wave');
+        if (existing) existing.remove();
+        this.appendChild(circle);
+      });
+    });
+
+    // --- Add to Calendar (.ics Download) ---
+    document.getElementById('add-calendar-btn').addEventListener('click', () => {
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Alan & Anita Wedding//EN',
+        'BEGIN:VEVENT',
+        'DTSTART:20271018T113000Z',
+        'DTEND:20271018T173000Z',
+        'SUMMARY:Alan & Anita Wedding Ceremony & Reception',
+        'DESCRIPTION:Join us in celebrating the wedding of Alan & Anita at The Palm Courtyard, Kochi.',
+        'LOCATION:The Palm Courtyard, Kochi, Kerala',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'alan-and-anita-wedding.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Calendar invite downloaded!');
+    });
+
+    // --- Share Invitation Button ---
+    document.getElementById('share-btn').addEventListener('click', async () => {
+      const shareData = {
+        title: 'Alan & Anita — Wedding Invitation',
+        text: 'You are warmly invited to celebrate the wedding of Alan & Anita on October 18, 2027 in Kochi!',
+        url: window.location.href
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+        } catch (err) {
+          // User cancelled share
+        }
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = window.location.href;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Invitation link copied!');
+      }
+    });
+
+    // --- Photo Gallery Lightbox ---
+    const galleryPhotos = [
+      { src: 'https://placehold.co/600x750/0f3d2e/dfbe7e?text=Alan+%26+Anita+I', caption: 'Golden Hour' },
+      { src: 'https://placehold.co/600x750/195440/faf7f2?text=Alan+%26+Anita+II', caption: 'The Promise' },
+      { src: 'https://placehold.co/600x750/c5a059/0f3d2e?text=Alan+%26+Anita+III', caption: 'Together Always' }
+    ];
+    let currentPhotoIdx = 0;
+    const lbModal = document.getElementById('lightbox-modal');
+    const lbImg = document.getElementById('lb-img');
+    const lbCaption = document.getElementById('lb-caption');
+
+    function openLightbox(idx) {
+      currentPhotoIdx = idx;
+      updateLightbox();
+      lbModal.classList.remove('hidden');
+      lbModal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      lbModal.classList.add('hidden');
+      lbModal.classList.remove('flex');
+    }
+
+    function updateLightbox() {
+      const item = galleryPhotos[currentPhotoIdx];
+      lbImg.style.opacity = '0';
+      setTimeout(() => {
+        lbImg.src = item.src;
+        lbImg.alt = item.caption;
+        lbCaption.textContent = item.caption;
+        lbImg.style.opacity = '1';
+      }, 150);
+    }
+
+    document.querySelectorAll('.gallery-item').forEach(btn => {
+      btn.addEventListener('click', () => openLightbox(Number(btn.dataset.index)));
+    });
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev').addEventListener('click', () => {
+      currentPhotoIdx = (currentPhotoIdx - 1 + galleryPhotos.length) % galleryPhotos.length;
+      updateLightbox();
+    });
+    document.getElementById('lb-next').addEventListener('click', () => {
+      currentPhotoIdx = (currentPhotoIdx + 1) % galleryPhotos.length;
+      updateLightbox();
+    });
+    lbModal.addEventListener('click', (e) => {
+      if (e.target === lbModal) closeLightbox();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (lbModal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') document.getElementById('lb-prev').click();
+      if (e.key === 'ArrowRight') document.getElementById('lb-next').click();
+    });
+
+    // --- Live Guest Wishes Wall (localStorage) ---
+    const WISHES_KEY = 'alan_anita_wedding_wishes_v1';
+    const starterWishes = [
+      { name: 'Riya & Dev', message: 'Wishing you a lifetime filled with warmth, laughter, and endless filter coffee mornings!' },
+      { name: 'Dr. Thomas & Family', message: 'May your journey together be blessed with grace, joy, and unwavering love.' },
+      { name: 'Ananya Nair', message: 'So excited to celebrate you both under the palms in Kochi! Counting down the days.' }
+    ];
+
+    function getWishes() {
+      try {
+        const stored = localStorage.getItem(WISHES_KEY);
+        return stored ? JSON.parse(stored) : starterWishes;
+      } catch {
+        return starterWishes;
+      }
+    }
+
+    function saveWishes(wishes) {
+      try {
+        localStorage.setItem(WISHES_KEY, JSON.stringify(wishes));
+      } catch {}
+    }
+
+    const wishesGrid = document.getElementById('wishes-grid');
+    function renderWishes(animateFirst = false) {
+      const wishes = getWishes();
+      wishesGrid.innerHTML = wishes.map((w, i) => `
+        <article class="${animateFirst && i === 0 ? 'wish-enter' : ''} bg-white/85 border border-gold/35 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <p class="font-serif italic text-lg text-emeraldDeep/90 leading-relaxed">&ldquo;${escapeHtml(w.message)}&rdquo;</p>
+          <p class="font-sans text-[11px] uppercase tracking-[0.2em] text-goldDark font-semibold mt-4">&mdash; ${escapeHtml(w.name)}</p>
+        </article>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    document.getElementById('wish-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('wish-name').value.trim();
+      const message = document.getElementById('wish-message').value.trim();
+      if (!name || !message) return;
+      const wishes = getWishes();
+      wishes.unshift({ name, message });
+      saveWishes(wishes);
+      renderWishes(true);
+      e.target.reset();
+      showToast('Thank you for your blessing!');
+    });
 
     // 5. RSVP Modal Logic
     const rsvpModal = document.getElementById('rsvp-modal');
@@ -701,9 +1289,11 @@
       const name = document.getElementById('guest-name').value.trim();
       const attendance = document.querySelector('input[name="attendance"]:checked').value;
       const guests = document.getElementById('guest-count').value;
+      const note = document.getElementById('guest-note').value.trim();
 
       if (attendance === 'Joyfully Accepts') {
-        rsvpConfirmText.textContent = `Thank you, ${name}! We've reserved ${guests} seat(s) for you. We can't wait to celebrate with you in Kochi!`;
+        rsvpConfirmText.textContent = `Thank you, ${name}! We've reserved ${guests} seat(s) for you.${note ? ` We noted: "${note}".` : ''} We can't wait to celebrate with you in Kochi!`;
+        launchConfetti(95);
       } else {
         rsvpConfirmText.textContent = `Thank you for letting us know, ${name}. You will be warmly missed on our special day.`;
       }
@@ -712,7 +1302,7 @@
       rsvpSuccess.classList.remove('hidden');
     });
 
-    // 6. Subtle Floating Audio Toggle (Visual + gentle Tone.js ambient chime loop)
+    // 6. Subtle Floating Audio Toggle (Tone.js)
     const audioToggle = document.getElementById('audio-toggle');
     const eqIcon = document.getElementById('eq-icon');
     let isPlaying = false;
@@ -750,7 +1340,6 @@
           Tone.Transport.pause();
         }
       } catch (err) {
-        // Fallback: visual toggle remains active even if audio context is blocked
         console.warn('Audio playback unavailable:', err);
       }
     });
@@ -759,6 +1348,1369 @@
       resizeCanvas();
       initParticles();
       animateParticles();
+      resizePetals();
+      initPetals();
+      animatePetals();
+      resizeConfetti();
+      renderWishes(false);
+    };
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alan &amp; Anita — Wedding Invitation</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond, Playfair Display, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Tone.js for gentle ambient chord sound when audio toggle is enabled -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#0f3d2e',
+            emeraldSoft: '#195440',
+            sage: '#8fa395',
+            ivory: '#faf7f2',
+            ivoryDark: '#f2ece1',
+            gold: '#c5a059',
+            goldLight: '#dfbe7e',
+            goldDark: '#9e7d3d',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #faf7f2;
+      color: #0f3d2e;
+      overflow-x: hidden;
+    }
+
+    /* Gold shimmer text */
+    .gold-text {
+      background: linear-gradient(120deg, #9e7d3d, #dfbe7e, #c5a059, #9e7d3d);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 6s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+
+    /* Top Scroll Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #9e7d3d, #dfbe7e, #c5a059);
+      z-index: 60;
+      transition: width 0.08s linear;
+      box-shadow: 0 0 8px rgba(197, 160, 89, 0.55);
+    }
+
+    /* Opening Curtain / Envelope Overlay */
+    #curtain-overlay {
+      transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
+    }
+    .curtain-panel {
+      transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    #curtain-overlay.opened .curtain-left {
+      transform: translateX(-100%);
+    }
+    #curtain-overlay.opened .curtain-right {
+      transform: translateX(100%);
+    }
+    #curtain-overlay.opened .seal-wrapper {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.25);
+      pointer-events: none;
+    }
+    #curtain-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Wax Seal */
+    .wax-seal {
+      background: radial-gradient(circle at 30% 30%, #e6c98a 0%, #c5a059 45%, #8f6f32 100%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.45), inset 0 -4px 8px rgba(70, 50, 15, 0.5);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .wax-seal:hover {
+      transform: scale(1.06);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), inset 0 2px 8px rgba(255, 255, 255, 0.55);
+    }
+
+    /* Subtle pulse ring around wax seal */
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .seal-pulse {
+      animation: pulseRing 2.2s ease-out infinite;
+    }
+
+    /* Canvases */
+    #particles-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #petals-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #petals-canvas { z-index: 25; }
+    #confetti-canvas { z-index: 70; }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.12s; }
+    .reveal-delay-2 { transition-delay: 0.24s; }
+    .reveal-delay-3 { transition-delay: 0.36s; }
+
+    /* Arch Frame */
+    .arch-frame {
+      border-top-left-radius: 999px;
+      border-top-right-radius: 999px;
+    }
+
+    /* Hero staggered fade-in once opened */
+    .hero-item {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    body.invitation-open .hero-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Countdown Tick / Flip Pulse */
+    @keyframes tickPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.12); color: #faf7f2; }
+      100% { transform: scale(1); }
+    }
+    .tick-pop {
+      animation: tickPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 3D Tilt Cards */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+    .tilt-card:hover {
+      box-shadow: 0 24px 50px -15px rgba(15, 61, 46, 0.16);
+    }
+
+    /* Button Ripple Effect */
+    .btn-ripple {
+      position: relative;
+      overflow: hidden;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      background-color: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Sticky Minimal Navigation Pill */
+    #sticky-nav {
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sticky-nav.nav-hidden {
+      opacity: 0;
+      transform: translate(-50%, -24px);
+      pointer-events: none;
+    }
+    #sticky-nav.nav-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    /* Timeline Animated Progress Line */
+    #timeline-progress-fill {
+      transition: height 0.15s ease-out;
+    }
+
+    /* Audio equalizer bars */
+    @keyframes eqBar {
+      0%, 100% { height: 5px; }
+      50% { height: 16px; }
+    }
+    .eq-playing .bar-1 { animation: eqBar 0.8s ease-in-out infinite; }
+    .eq-playing .bar-2 { animation: eqBar 0.6s ease-in-out infinite 0.15s; }
+    .eq-playing .bar-3 { animation: eqBar 0.9s ease-in-out infinite 0.3s; }
+    .eq-bar {
+      height: 5px;
+      transition: height 0.2s ease;
+    }
+
+    /* Subtle paper grain background texture */
+    .paper-bg {
+      background-image: radial-gradient(rgba(15, 61, 46, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Wish Card Entrance */
+    @keyframes wishEnter {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .wish-enter {
+      animation: wishEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Toast Notification */
+    #toast {
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="paper-bg antialiased selection:bg-gold/30 selection:text-emeraldDeep">
+
+  <!-- TOP SCROLL PROGRESS BAR -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- FALLING PETALS / BOTANICAL SPARKLES CANVAS -->
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+
+  <!-- CONFETTI BURST CANVAS (Opening & RSVP) -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- STICKY MINIMAL NAVIGATION PILL -->
+  <nav id="sticky-nav" aria-label="Primary Navigation"
+    class="nav-hidden fixed top-5 left-1/2 z-40 px-2 py-2 rounded-full bg-emeraldDeep/90 border border-gold/40 shadow-2xl backdrop-blur-md flex items-center gap-1 sm:gap-2">
+    <a href="#events" class="px-3 py-1.5 rounded-full font-sans text-[10px] sm:text-xs uppercase tracking-[0.16em] text-ivory/90 hover:text-goldLight hover:bg-white/10 transition">Events</a>
+    <a href="#story" class="px-3 py-1.5 rounded-full font-sans text-[10px] sm:text-xs uppercase tracking-[0.16em] text-ivory/90 hover:text-goldLight hover:bg-white/10 transition">Story</a>
+    <a href="#gallery" class="px-3 py-1.5 rounded-full font-sans text-[10px] sm:text-xs uppercase tracking-[0.16em] text-ivory/90 hover:text-goldLight hover:bg-white/10 transition">Gallery</a>
+    <a href="#wishes" class="px-3 py-1.5 rounded-full font-sans text-[10px] sm:text-xs uppercase tracking-[0.16em] text-ivory/90 hover:text-goldLight hover:bg-white/10 transition">Wishes</a>
+    <button onclick="openRsvpModal()"
+      class="px-4 py-1.5 rounded-full bg-gold text-emeraldDeep font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] hover:bg-goldLight transition cursor-pointer">
+      RSVP
+    </button>
+  </nav>
+
+  <!-- 1. INTERACTIVE OPENING ENVELOPE / CURTAIN SCREEN -->
+  <div id="curtain-overlay" class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden">
+    <!-- Left Curtain Panel -->
+    <div class="curtain-panel curtain-left absolute top-0 left-0 w-1/2 h-full bg-emeraldDeep border-r border-gold/40 flex items-center justify-end pr-4 sm:pr-10">
+      <div class="absolute inset-4 sm:inset-8 border border-gold/25 border-r-0 pointer-events-none"></div>
+      <svg class="absolute top-6 left-6 w-20 h-20 sm:w-28 sm:h-28 text-gold/30" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+        <path d="M5 95 C 5 45, 45 5, 95 5" />
+        <path d="M18 65 C 22 45, 35 35, 50 38" />
+        <path d="M35 35 C 40 20, 55 15, 70 18" />
+        <circle cx="50" cy="38" r="2.5" fill="currentColor" />
+        <circle cx="70" cy="18" r="2" fill="currentColor" />
+      </svg>
+    </div>
+
+    <!-- Right Curtain Panel -->
+    <div class="curtain-panel curtain-right absolute top-0 right-0 w-1/2 h-full bg-emeraldDeep border-l border-gold/40 flex items-center justify-start pl-4 sm:pl-10">
+      <div class="absolute inset-4 sm:inset-8 border border-gold/25 border-l-0 pointer-events-none"></div>
+      <svg class="absolute bottom-6 right-6 w-20 h-20 sm:w-28 sm:h-28 text-gold/30 rotate-180" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+        <path d="M5 95 C 5 45, 45 5, 95 5" />
+        <path d="M18 65 C 22 45, 35 35, 50 38" />
+        <path d="M35 35 C 40 20, 55 15, 70 18" />
+        <circle cx="50" cy="38" r="2.5" fill="currentColor" />
+        <circle cx="70" cy="18" r="2" fill="currentColor" />
+      </svg>
+    </div>
+
+    <!-- Center Wax Seal Button -->
+    <div class="seal-wrapper absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center transition-all duration-700">
+      <p class="font-sans text-[10px] sm:text-xs tracking-[0.35em] uppercase text-goldLight/90 mb-5 text-center whitespace-nowrap">
+        Wedding Invitation
+      </p>
+      <div class="relative flex items-center justify-center">
+        <span class="seal-pulse absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full border border-gold/60"></span>
+        <button id="open-invitation-btn" aria-label="Tap to Open Invitation"
+          class="wax-seal relative w-28 h-28 sm:w-32 sm:h-32 rounded-full flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-goldLight focus:ring-offset-4 focus:ring-offset-emeraldDeep">
+          <div class="w-24 h-24 sm:w-[112px] sm:h-[112px] rounded-full border border-emeraldDeep/25 flex flex-col items-center justify-center">
+            <span class="font-display text-2xl sm:text-3xl font-semibold text-emeraldDeep tracking-wider">A &amp; A</span>
+          </div>
+        </button>
+      </div>
+      <p class="font-serif italic text-ivory/90 text-lg sm:text-xl mt-6 tracking-wide animate-pulse">
+        Tap to Open Invitation
+      </p>
+    </div>
+  </div>
+
+  <!-- FLOATING AUDIO & SHARE CONTROLS -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col gap-3">
+    <button id="share-btn" aria-label="Share Invitation" title="Share Invitation"
+      class="w-12 h-12 rounded-full bg-ivory/95 border border-gold/60 text-emeraldDeep shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform backdrop-blur-sm cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+      </svg>
+    </button>
+
+    <button id="audio-toggle" aria-label="Toggle ambient music" title="Toggle Ambient Music"
+      class="w-12 h-12 rounded-full bg-emeraldDeep/95 border border-gold/60 text-goldLight shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform backdrop-blur-sm cursor-pointer">
+      <div id="eq-icon" class="flex items-end gap-[3px] h-4">
+        <span class="eq-bar bar-1 w-[2.5px] bg-goldLight rounded-full"></span>
+        <span class="eq-bar bar-2 w-[2.5px] bg-goldLight rounded-full"></span>
+        <span class="eq-bar bar-3 w-[2.5px] bg-goldLight rounded-full"></span>
+      </div>
+    </button>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none z-50 px-5 py-2.5 rounded-full bg-emeraldDeep text-ivory border border-gold/50 shadow-2xl font-sans text-xs tracking-wide">
+    Invitation link copied!
+  </div>
+
+  <!-- 2. HERO SECTION -->
+  <header id="hero" class="relative min-h-screen flex flex-col items-center justify-center px-5 py-16 overflow-hidden">
+    <!-- Subtle Gold Particles -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Delicate Botanical Arch Card -->
+    <div class="relative z-10 w-full max-w-md sm:max-w-lg mx-auto bg-ivory/85 backdrop-blur-sm border border-gold/50 arch-frame px-7 sm:px-12 pt-16 sm:pt-20 pb-12 sm:pb-14 text-center shadow-[0_20px_60px_-15px_rgba(15,61,46,0.12)]">
+      <div class="absolute inset-2.5 sm:inset-3 border border-gold/30 arch-frame pointer-events-none"></div>
+
+      <!-- Top Lotus / Botanical Ornament SVG -->
+      <div class="hero-item flex justify-center mb-6" style="transition-delay: 0.2s;">
+        <svg class="w-14 h-10 text-gold" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M32 34 C32 22, 22 14, 10 18 C14 26, 22 32, 32 34 Z" />
+          <path d="M32 34 C32 22, 42 14, 54 18 C50 26, 42 32, 32 34 Z" />
+          <path d="M32 34 C26 20, 26 10, 32 4 C38 10, 38 20, 32 34 Z" />
+          <line x1="2" y1="34" x2="22" y2="34" stroke-opacity="0.5" />
+          <line x1="42" y1="34" x2="62" y2="34" stroke-opacity="0.5" />
+        </svg>
+      </div>
+
+      <p class="hero-item font-sans text-[11px] sm:text-xs uppercase tracking-[0.3em] text-emeraldSoft/90 mb-5" style="transition-delay: 0.35s;">
+        Together with their families
+      </p>
+
+      <h1 class="hero-item font-display text-5xl sm:text-6xl font-semibold text-emeraldDeep leading-[1.08] tracking-tight" style="transition-delay: 0.5s;">
+        Alan
+        <span class="block font-serif italic font-normal text-4xl sm:text-5xl gold-text my-1">&amp;</span>
+        Anita
+      </h1>
+
+      <div class="hero-item flex items-center justify-center gap-3 my-7" style="transition-delay: 0.65s;">
+        <span class="h-px w-12 bg-gradient-to-r from-transparent to-gold"></span>
+        <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+        </svg>
+        <span class="h-px w-12 bg-gradient-to-l from-transparent to-gold"></span>
+      </div>
+
+      <p class="hero-item font-serif text-xl sm:text-2xl text-emeraldDeep tracking-wide mb-2" style="transition-delay: 0.75s;">
+        Monday, October 18, 2027
+      </p>
+      <p class="hero-item font-sans text-xs uppercase tracking-[0.22em] text-goldDark font-medium" style="transition-delay: 0.85s;">
+        The Palm Courtyard &bull; Kochi
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="hero-item mt-9 flex flex-col sm:flex-row items-center justify-center gap-3" style="transition-delay: 1s;">
+        <button onclick="openRsvpModal()"
+          class="btn-ripple w-full sm:w-auto px-8 py-3 rounded-full bg-emeraldDeep text-ivory font-sans text-xs uppercase tracking-[0.22em] hover:bg-emeraldSoft transition shadow-lg shadow-emeraldDeep/20 cursor-pointer">
+          RSVP Now
+        </button>
+        <a href="#events"
+          class="btn-ripple w-full sm:w-auto px-7 py-3 rounded-full border border-gold text-emeraldDeep font-sans text-xs uppercase tracking-[0.22em] hover:bg-gold/10 transition">
+          Event Details
+        </a>
+      </div>
+
+      <!-- Save the Date / Add to Calendar (.ics) -->
+      <div class="hero-item mt-4 flex justify-center" style="transition-delay: 1.12s;">
+        <button id="add-calendar-btn"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-goldDark hover:text-emeraldDeep hover:bg-gold/10 font-sans text-[11px] uppercase tracking-[0.2em] transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Add to Calendar (.ics)
+        </button>
+      </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="relative z-10 mt-10 flex flex-col items-center text-goldDark/80 animate-bounce">
+      <span class="font-sans text-[10px] uppercase tracking-[0.28em] mb-1">Scroll</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+    </div>
+  </header>
+
+  <!-- 3. LIVE COUNTDOWN TIMER -->
+  <section class="py-16 sm:py-20 px-5 bg-emeraldDeep text-ivory relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10 pointer-events-none"
+      style="background-image: radial-gradient(#c5a059 1px, transparent 1px); background-size: 28px 28px;"></div>
+
+    <div class="max-w-3xl mx-auto text-center relative z-10 reveal">
+      <p class="font-sans text-[11px] uppercase tracking-[0.3em] text-goldLight mb-2">Counting Down To Forever</p>
+      <h2 class="font-serif italic text-3xl sm:text-4xl text-ivory mb-10">Save the Date</h2>
+
+      <div id="countdown" class="grid grid-cols-4 gap-3 sm:gap-6 max-w-xl mx-auto">
+        <div class="bg-emeraldSoft/50 border border-gold/35 rounded-2xl py-5 px-2 backdrop-blur-sm">
+          <div id="cd-days" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight transition-transform">00</div>
+          <div class="font-sans text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ivory/75 mt-2">Days</div>
+        </div>
+        <div class="bg-emeraldSoft/50 border border-gold/35 rounded-2xl py-5 px-2 backdrop-blur-sm">
+          <div id="cd-hours" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight transition-transform">00</div>
+          <div class="font-sans text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ivory/75 mt-2">Hours</div>
+        </div>
+        <div class="bg-emeraldSoft/50 border border-gold/35 rounded-2xl py-5 px-2 backdrop-blur-sm">
+          <div id="cd-minutes" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight transition-transform">00</div>
+          <div class="font-sans text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ivory/75 mt-2">Mins</div>
+        </div>
+        <div class="bg-emeraldSoft/50 border border-gold/35 rounded-2xl py-5 px-2 backdrop-blur-sm">
+          <div id="cd-seconds" class="font-display text-3xl sm:text-5xl font-semibold text-goldLight transition-transform">00</div>
+          <div class="font-sans text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ivory/75 mt-2">Secs</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. EVENT SCHEDULE / DETAILS CARDS -->
+  <section id="events" class="py-20 sm:py-24 px-5">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-14 reveal">
+        <p class="font-sans text-[11px] uppercase tracking-[0.3em] text-goldDark mb-2">Celebrations</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-emeraldDeep">Wedding Events</h2>
+        <div class="w-16 h-px bg-gold mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <!-- Event 1: Wedding Ceremony -->
+        <article class="tilt-card reveal reveal-delay-1 bg-white/85 border border-gold/40 rounded-3xl p-8 sm:p-10 text-center shadow-[0_15px_40px_-15px_rgba(15,61,46,0.08)] hover:border-gold relative overflow-hidden">
+          <div class="w-14 h-14 mx-auto rounded-full bg-ivoryDark border border-gold/40 flex items-center justify-center mb-6 text-goldDark">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-2.5 3.5-5 6.5-5 10a5 5 0 0010 0c0-3.5-2.5-6.5-5-10z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v3m-3 0h6" />
+            </svg>
+          </div>
+          <h3 class="font-display text-2xl sm:text-3xl text-emeraldDeep mb-1">Wedding Ceremony</h3>
+          <p class="font-serif italic text-lg text-goldDark mb-6">The Vows &amp; Blessings</p>
+
+          <div class="space-y-3 text-sm font-sans text-emeraldDeep/85 border-t border-b border-gold/25 py-5 mb-6">
+            <p><span class="font-semibold text-emeraldDeep">Date:</span> October 18, 2027</p>
+            <p><span class="font-semibold text-emeraldDeep">Time:</span> 5:00 PM onwards</p>
+            <p><span class="font-semibold text-emeraldDeep">Venue:</span> The Palm Courtyard, Kochi</p>
+            <p><span class="font-semibold text-emeraldDeep">Dress Code:</span> Traditional / Festive Formal</p>
+            <!-- Color Palette Swatches -->
+            <div class="pt-2 flex items-center justify-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emeraldDeep border border-gold/50 shadow-sm" title="Emerald"></span>
+              <span class="w-5 h-5 rounded-full bg-ivory border border-gold/60 shadow-sm" title="Ivory"></span>
+              <span class="w-5 h-5 rounded-full bg-gold border border-ivory shadow-sm" title="Brushed Gold"></span>
+              <span class="w-5 h-5 rounded-full bg-sage border border-gold/40 shadow-sm" title="Sage"></span>
+            </div>
+          </div>
+
+          <button onclick="openRsvpModal()"
+            class="inline-flex items-center gap-2 font-sans text-xs uppercase tracking-[0.2em] text-emeraldDeep hover:text-goldDark transition cursor-pointer">
+            Confirm Attendance
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </button>
+        </article>
+
+        <!-- Event 2: Reception -->
+        <article class="tilt-card reveal reveal-delay-2 bg-white/85 border border-gold/40 rounded-3xl p-8 sm:p-10 text-center shadow-[0_15px_40px_-15px_rgba(15,61,46,0.08)] hover:border-gold relative overflow-hidden">
+          <div class="w-14 h-14 mx-auto rounded-full bg-ivoryDark border border-gold/40 flex items-center justify-center mb-6 text-goldDark">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-4-9a4 4 0 108 0V5H8v7z" />
+            </svg>
+          </div>
+          <h3 class="font-display text-2xl sm:text-3xl text-emeraldDeep mb-1">Grand Reception</h3>
+          <p class="font-serif italic text-lg text-goldDark mb-6">Dinner, Music &amp; Toast</p>
+
+          <div class="space-y-3 text-sm font-sans text-emeraldDeep/85 border-t border-b border-gold/25 py-5 mb-6">
+            <p><span class="font-semibold text-emeraldDeep">Date:</span> October 18, 2027</p>
+            <p><span class="font-semibold text-emeraldDeep">Time:</span> 7:30 PM onwards</p>
+            <p><span class="font-semibold text-emeraldDeep">Venue:</span> The Palm Courtyard, Kochi</p>
+            <p><span class="font-semibold text-emeraldDeep">Dress Code:</span> Traditional / Festive Formal</p>
+            <!-- Color Palette Swatches -->
+            <div class="pt-2 flex items-center justify-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emeraldDeep border border-gold/50 shadow-sm" title="Emerald"></span>
+              <span class="w-5 h-5 rounded-full bg-ivory border border-gold/60 shadow-sm" title="Ivory"></span>
+              <span class="w-5 h-5 rounded-full bg-gold border border-ivory shadow-sm" title="Brushed Gold"></span>
+              <span class="w-5 h-5 rounded-full bg-sage border border-gold/40 shadow-sm" title="Sage"></span>
+            </div>
+          </div>
+
+          <a href="https://maps.google.com/?q=Kochi,Kerala" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 font-sans text-xs uppercase tracking-[0.2em] text-emeraldDeep hover:text-goldDark transition">
+            View Location Map
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. OUR STORY TIMELINE -->
+  <section id="story" class="py-20 sm:py-24 px-5 bg-ivoryDark/70 border-y border-gold/20">
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <p class="font-sans text-[11px] uppercase tracking-[0.3em] text-goldDark mb-2">Journey of Love</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-emeraldDeep">Our Story</h2>
+        <div class="w-16 h-px bg-gold mx-auto mt-4"></div>
+      </div>
+
+      <div id="timeline-container" class="relative ml-4 sm:ml-0 space-y-12">
+        <!-- Base Track Line -->
+        <div class="absolute left-0 sm:left-1/2 top-0 bottom-0 w-px bg-gold/25 sm:-translate-x-1/2"></div>
+        <!-- Scroll-Linked Animated Progress Line -->
+        <div id="timeline-progress-fill" class="absolute left-0 sm:left-1/2 top-0 w-[2px] h-0 bg-gradient-to-b from-goldDark via-gold to-goldLight sm:-translate-x-1/2"></div>
+
+        <!-- Milestone 1 -->
+        <div class="reveal relative pl-8 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10 items-center">
+          <div class="sm:text-right">
+            <span class="font-sans text-xs uppercase tracking-[0.25em] text-goldDark font-semibold">Autumn 2023</span>
+            <h3 class="font-display text-2xl text-emeraldDeep mt-1">First Hello</h3>
+            <p class="font-serif text-lg text-emeraldDeep/80 mt-2 leading-relaxed">
+              A quiet rainy evening in Kochi brought two strangers together over filter coffee and endless conversation.
+            </p>
+          </div>
+          <div class="hidden sm:block"></div>
+          <span class="absolute -left-[6.5px] sm:left-1/2 sm:-translate-x-1/2 top-1.5 w-3.5 h-3.5 rounded-full bg-gold border-2 border-ivory shadow"></span>
+        </div>
+
+        <!-- Milestone 2 -->
+        <div class="reveal reveal-delay-1 relative pl-8 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10 items-center">
+          <div class="hidden sm:block"></div>
+          <div>
+            <span class="font-sans text-xs uppercase tracking-[0.25em] text-goldDark font-semibold">Summer 2025</span>
+            <h3 class="font-display text-2xl text-emeraldDeep mt-1">The Proposal</h3>
+            <p class="font-serif text-lg text-emeraldDeep/80 mt-2 leading-relaxed">
+              Beneath a golden sunset by the backwaters, Alan asked the easiest question Anita ever answered.
+            </p>
+          </div>
+          <span class="absolute -left-[6.5px] sm:left-1/2 sm:-translate-x-1/2 top-1.5 w-3.5 h-3.5 rounded-full bg-gold border-2 border-ivory shadow"></span>
+        </div>
+
+        <!-- Milestone 3 -->
+        <div class="reveal reveal-delay-2 relative pl-8 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10 items-center">
+          <div class="sm:text-right">
+            <span class="font-sans text-xs uppercase tracking-[0.25em] text-goldDark font-semibold">October 2027</span>
+            <h3 class="font-display text-2xl text-emeraldDeep mt-1">Forever Begins</h3>
+            <p class="font-serif text-lg text-emeraldDeep/80 mt-2 leading-relaxed">
+              Surrounded by the warmth of family and friends, we step into our next chapter together.
+            </p>
+          </div>
+          <div class="hidden sm:block"></div>
+          <span class="absolute -left-[6.5px] sm:left-1/2 sm:-translate-x-1/2 top-1.5 w-3.5 h-3.5 rounded-full bg-emeraldDeep border-2 border-gold shadow"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PHOTO GALLERY GRID WITH LIGHTBOX -->
+  <section id="gallery" class="py-20 sm:py-24 px-5">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-14 reveal">
+        <p class="font-sans text-[11px] uppercase tracking-[0.3em] text-goldDark mb-2">Captured Moments</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-emeraldDeep">Our Gallery</h2>
+        <div class="w-16 h-px bg-gold mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+        <button type="button" data-index="0"
+          class="gallery-item reveal group relative overflow-hidden rounded-2xl border border-gold/30 aspect-[4/5] bg-ivoryDark cursor-pointer text-left">
+          <img src="https://placehold.co/600x750/0f3d2e/dfbe7e?text=Alan+%26+Anita+I"
+               onerror="this.src='https://placehold.co/600x750/0f3d2e/dfbe7e?text=Gallery+1'"
+               alt="Golden Hour"
+               class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
+          <div class="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/35 transition duration-500 flex items-end p-4">
+            <span class="font-serif italic text-ivory opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition duration-500 text-lg">Golden Hour</span>
+          </div>
+        </button>
+
+        <button type="button" data-index="1"
+          class="gallery-item reveal reveal-delay-1 group relative overflow-hidden rounded-2xl border border-gold/30 aspect-[4/5] bg-ivoryDark cursor-pointer text-left">
+          <img src="https://placehold.co/600x750/195440/faf7f2?text=Alan+%26+Anita+II"
+               onerror="this.src='https://placehold.co/600x750/195440/faf7f2?text=Gallery+2'"
+               alt="The Promise"
+               class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
+          <div class="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/35 transition duration-500 flex items-end p-4">
+            <span class="font-serif italic text-ivory opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition duration-500 text-lg">The Promise</span>
+          </div>
+        </button>
+
+        <button type="button" data-index="2"
+          class="gallery-item reveal reveal-delay-2 group relative overflow-hidden rounded-2xl border border-gold/30 aspect-[4/5] bg-ivoryDark col-span-2 md:col-span-1 cursor-pointer text-left">
+          <img src="https://placehold.co/600x750/c5a059/0f3d2e?text=Alan+%26+Anita+III"
+               onerror="this.src='https://placehold.co/600x750/c5a059/0f3d2e?text=Gallery+3'"
+               alt="Together Always"
+               class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
+          <div class="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/35 transition duration-500 flex items-end p-4">
+            <span class="font-serif italic text-ivory opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition duration-500 text-lg">Together Always</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. LIVE GUEST WISHES / BLESSINGS WALL -->
+  <section id="wishes" class="py-20 sm:py-24 px-5 bg-ivoryDark/60 border-t border-gold/20">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12 reveal">
+        <p class="font-sans text-[11px] uppercase tracking-[0.3em] text-goldDark mb-2">Words of Love</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-emeraldDeep">Wishes &amp; Blessings</h2>
+        <div class="w-16 h-px bg-gold mx-auto mt-4"></div>
+      </div>
+
+      <!-- Wish Submission Form -->
+      <form id="wish-form" class="reveal max-w-xl mx-auto bg-white/85 border border-gold/40 rounded-3xl p-6 sm:p-8 shadow-sm mb-12 space-y-4">
+        <div>
+          <label for="wish-name" class="block font-sans text-xs uppercase tracking-[0.15em] text-emeraldDeep mb-1.5">Your Name</label>
+          <input id="wish-name" type="text" required placeholder="e.g., Meera &amp; Karthik"
+            class="w-full px-4 py-2.5 rounded-xl bg-ivory/60 border border-gold/40 text-emeraldDeep font-sans text-sm focus:outline-none focus:border-emeraldDeep transition" />
+        </div>
+        <div>
+          <label for="wish-message" class="block font-sans text-xs uppercase tracking-[0.15em] text-emeraldDeep mb-1.5">Your Blessing or Wish</label>
+          <textarea id="wish-message" rows="3" required placeholder="Write a warm note for Alan &amp; Anita..."
+            class="w-full px-4 py-2.5 rounded-xl bg-ivory/60 border border-gold/40 text-emeraldDeep font-sans text-sm focus:outline-none focus:border-emeraldDeep transition resize-none"></textarea>
+        </div>
+        <button type="submit"
+          class="btn-ripple w-full py-3 rounded-full bg-emeraldDeep text-ivory font-sans text-xs uppercase tracking-[0.22em] hover:bg-emeraldSoft transition shadow cursor-pointer">
+          Post Blessing
+        </button>
+      </form>
+
+      <!-- Wishes Grid -->
+      <div id="wishes-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- RSVP CALL TO ACTION & FOOTER -->
+  <footer class="bg-emeraldDeep text-ivory py-16 px-5 text-center relative overflow-hidden">
+    <div class="max-w-xl mx-auto reveal">
+      <p class="font-sans text-[11px] uppercase tracking-[0.3em] text-goldLight mb-3">We Would Be Honored</p>
+      <h2 class="font-display text-3xl sm:text-4xl mb-4">Kindly RSVP</h2>
+      <p class="font-serif text-lg text-ivory/80 mb-8">
+        Please let us know if you will be able to join us in celebrating our special day.
+      </p>
+      <button onclick="openRsvpModal()"
+        class="btn-ripple px-9 py-3.5 rounded-full bg-gold text-emeraldDeep font-sans text-xs font-semibold uppercase tracking-[0.22em] hover:bg-goldLight transition shadow-lg cursor-pointer">
+        Respond to Invitation
+      </button>
+
+      <div class="mt-14 pt-8 border-t border-gold/25">
+        <p class="font-display text-2xl gold-text tracking-wide">Alan &amp; Anita</p>
+        <p class="font-sans text-[11px] uppercase tracking-[0.25em] text-ivory/60 mt-2">October 18, 2027 &bull; Kochi</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX MODAL -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emeraldDeep/90 backdrop-blur-md p-4">
+    <button id="lb-close" aria-label="Close gallery"
+      class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 text-ivory hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <button id="lb-prev" aria-label="Previous photo"
+      class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-ivory hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <div class="max-w-lg w-full text-center">
+      <img id="lb-img" src="" alt="" class="w-full max-h-[75vh] object-contain rounded-2xl border border-gold/40 shadow-2xl mx-auto transition-opacity duration-300" />
+      <p id="lb-caption" class="font-serif italic text-goldLight text-2xl mt-4"></p>
+    </div>
+
+    <button id="lb-next" aria-label="Next photo"
+      class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-ivory hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- 8. INTERACTIVE RSVP MODAL -->
+  <div id="rsvp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-emeraldDeep/70 backdrop-blur-sm">
+    <div class="relative w-full max-w-md bg-ivory border border-gold/50 rounded-3xl p-7 sm:p-9 shadow-2xl">
+      <button onclick="closeRsvpModal()" aria-label="Close RSVP modal"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center text-emeraldDeep/70 hover:text-emeraldDeep hover:bg-gold/15 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div id="rsvp-form-container">
+        <p class="font-sans text-[10px] uppercase tracking-[0.3em] text-goldDark text-center mb-1">Join Our Celebration</p>
+        <h3 class="font-display text-3xl text-emeraldDeep text-center mb-6">RSVP</h3>
+
+        <form id="rsvp-form" class="space-y-4">
+          <div>
+            <label for="guest-name" class="block font-sans text-xs uppercase tracking-[0.15em] text-emeraldDeep mb-1.5">Full Name</label>
+            <input id="guest-name" type="text" required placeholder="e.g., Rahul Menon"
+              class="w-full px-4 py-3 rounded-xl bg-white border border-gold/40 text-emeraldDeep font-sans text-sm focus:outline-none focus:border-emeraldDeep transition" />
+          </div>
+
+          <div>
+            <label class="block font-sans text-xs uppercase tracking-[0.15em] text-emeraldDeep mb-1.5">Will you attend?</label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="attendance" value="Joyfully Accepts" checked class="peer sr-only" />
+                <div class="py-2.5 px-3 text-center rounded-xl border border-gold/40 font-sans text-xs text-emeraldDeep peer-checked:bg-emeraldDeep peer-checked:text-ivory peer-checked:border-emeraldDeep transition">
+                  Joyfully Accepts
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="attendance" value="Regretfully Declines" class="peer sr-only" />
+                <div class="py-2.5 px-3 text-center rounded-xl border border-gold/40 font-sans text-xs text-emeraldDeep peer-checked:bg-emeraldDeep peer-checked:text-ivory peer-checked:border-emeraldDeep transition">
+                  Regretfully Declines
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="guest-count" class="block font-sans text-xs uppercase tracking-[0.15em] text-emeraldDeep mb-1.5">Number of Guests</label>
+            <select id="guest-count"
+              class="w-full px-4 py-3 rounded-xl bg-white border border-gold/40 text-emeraldDeep font-sans text-sm focus:outline-none focus:border-emeraldDeep transition">
+              <option value="1">1 Guest</option>
+              <option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+              <option value="5+">5+ Guests</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="guest-note" class="block font-sans text-xs uppercase tracking-[0.15em] text-emeraldDeep mb-1.5">Dietary Note or Song Request <span class="normal-case text-goldDark">(Optional)</span></label>
+            <input id="guest-note" type="text" placeholder="e.g., Vegetarian / Play a classic melody!"
+              class="w-full px-4 py-3 rounded-xl bg-white border border-gold/40 text-emeraldDeep font-sans text-sm focus:outline-none focus:border-emeraldDeep transition" />
+          </div>
+
+          <button type="submit"
+            class="btn-ripple w-full mt-2 py-3.5 rounded-full bg-emeraldDeep text-ivory font-sans text-xs uppercase tracking-[0.22em] hover:bg-emeraldSoft transition shadow-lg cursor-pointer">
+            Send RSVP
+          </button>
+        </form>
+      </div>
+
+      <div id="rsvp-success" class="hidden text-center py-6">
+        <div class="w-16 h-16 mx-auto rounded-full bg-emeraldDeep/10 border border-gold flex items-center justify-center mb-5 text-emeraldDeep">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 class="font-display text-3xl text-emeraldDeep mb-2">Thank You!</h3>
+        <p id="rsvp-confirmation-text" class="font-serif text-lg text-emeraldDeep/85 mb-6">
+          Your response has been received. We can't wait to celebrate with you!
+        </p>
+        <button onclick="closeRsvpModal()"
+          class="px-8 py-2.5 rounded-full border border-gold text-emeraldDeep font-sans text-xs uppercase tracking-[0.2em] hover:bg-gold/10 transition cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Utility: Toast Notification ---
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-6');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-6');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    // --- Confetti / Gold Sparkle Burst Engine ---
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRunning = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti(count = 75) {
+      resizeConfetti();
+      const colors = ['#c5a059', '#dfbe7e', '#0f3d2e', '#faf7f2', '#9e7d3d'];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 140,
+          y: confettiCanvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 12,
+          vy: Math.random() * -11 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.2,
+          gravity: 0.24,
+          alpha: 1
+        });
+      }
+      if (!confettiRunning) {
+        confettiRunning = true;
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach(p => {
+        p.vy += p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.rotSpeed;
+        p.alpha -= 0.008;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.alpha);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rotation);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+      confettiPieces = confettiPieces.filter(p => p.alpha > 0 && p.y < confettiCanvas.height + 40);
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRunning = false;
+      }
+    }
+
+    // 1. Opening Curtain / Wax Seal Interaction
+    const curtainOverlay = document.getElementById('curtain-overlay');
+    const openBtn = document.getElementById('open-invitation-btn');
+
+    openBtn.addEventListener('click', () => {
+      curtainOverlay.classList.add('opened');
+      document.body.classList.add('invitation-open');
+      launchConfetti(60);
+    });
+
+    // 2. Hero Floating Subtle Gold Particles Canvas
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.offsetWidth;
+      canvas.height = canvas.parentElement.offsetHeight;
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(38, Math.floor(canvas.width / 24));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.2 + 0.8,
+          speedY: Math.random() * 0.35 + 0.12,
+          speedX: (Math.random() - 0.5) * 0.25,
+          alpha: Math.random() * 0.55 + 0.2
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(197, 160, 89, ${p.alpha})`;
+        ctx.fill();
+        p.y -= p.speedY;
+        p.x += p.speedX;
+        if (p.y < -10) {
+          p.y = canvas.height + 10;
+          p.x = Math.random() * canvas.width;
+        }
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    // --- Falling Botanical Petals / Gold Sparkles Canvas ---
+    const petalsCanvas = document.getElementById('petals-canvas');
+    const pCtx = petalsCanvas.getContext('2d');
+    let petals = [];
+
+    function resizePetals() {
+      petalsCanvas.width = window.innerWidth;
+      petalsCanvas.height = window.innerHeight;
+    }
+
+    function initPetals() {
+      petals = [];
+      const count = Math.min(18, Math.floor(window.innerWidth / 75));
+      for (let i = 0; i < count; i++) {
+        petals.push({
+          x: Math.random() * petalsCanvas.width,
+          y: Math.random() * petalsCanvas.height,
+          w: Math.random() * 8 + 5,
+          h: Math.random() * 5 + 3,
+          speedY: Math.random() * 0.65 + 0.35,
+          speedX: Math.random() * 0.6 - 0.3,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.025,
+          color: Math.random() > 0.45 ? 'rgba(197, 160, 89, 0.28)' : 'rgba(143, 163, 149, 0.25)'
+        });
+      }
+    }
+
+    function animatePetals() {
+      pCtx.clearRect(0, 0, petalsCanvas.width, petalsCanvas.height);
+      petals.forEach(p => {
+        pCtx.save();
+        pCtx.translate(p.x, p.y);
+        pCtx.rotate(p.angle);
+        pCtx.fillStyle = p.color;
+        pCtx.beginPath();
+        pCtx.ellipse(0, 0, p.w, p.h, 0, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.restore();
+
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(p.angle) * 0.25;
+        p.angle += p.spin;
+
+        if (p.y > petalsCanvas.height + 20) {
+          p.y = -20;
+          p.x = Math.random() * petalsCanvas.width;
+        }
+      });
+      requestAnimationFrame(animatePetals);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+      resizePetals();
+      initPetals();
+      resizeConfetti();
+    });
+
+    // --- Scroll Progress Bar, Sticky Nav & Timeline Progress Line ---
+    const scrollProgressBar = document.getElementById('scroll-progress');
+    const stickyNav = document.getElementById('sticky-nav');
+    const heroSection = document.getElementById('hero');
+    const timelineContainer = document.getElementById('timeline-container');
+    const timelineFill = document.getElementById('timeline-progress-fill');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      scrollProgressBar.style.width = `${progress}%`;
+
+      // Sticky Nav visibility
+      if (scrollTop > heroSection.offsetHeight * 0.65) {
+        stickyNav.classList.remove('nav-hidden');
+        stickyNav.classList.add('nav-visible');
+      } else {
+        stickyNav.classList.add('nav-hidden');
+        stickyNav.classList.remove('nav-visible');
+      }
+
+      // Timeline animated fill
+      const rect = timelineContainer.getBoundingClientRect();
+      const windowH = window.innerHeight;
+      const visible = Math.min(rect.height, Math.max(0, windowH * 0.65 - rect.top));
+      const pct = rect.height > 0 ? (visible / rect.height) * 100 : 0;
+      timelineFill.style.height = `${pct}%`;
+    }, { passive: true });
+
+    // 3. Live Countdown Timer to October 18, 2027, 5:00 PM IST with Tick Animation
+    const targetDate = new Date('October 18, 2027 17:00:00 GMT+0530').getTime();
+    let prevSecs = null;
+
+    function updateElementWithPop(id, value) {
+      const el = document.getElementById(id);
+      const formatted = String(value).padStart(2, '0');
+      if (el.textContent !== formatted) {
+        el.textContent = formatted;
+        el.classList.remove('tick-pop');
+        void el.offsetWidth;
+        el.classList.add('tick-pop');
+      }
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = Math.max(0, targetDate - now);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      updateElementWithPop('cd-days', days);
+      updateElementWithPop('cd-hours', hours);
+      updateElementWithPop('cd-minutes', mins);
+      if (prevSecs !== secs) {
+        updateElementWithPop('cd-seconds', secs);
+        prevSecs = secs;
+      }
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 4. Scroll-Triggered Reveal Animations
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // --- 3D Tilt Hover Effect on Event Cards ---
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateX = ((y / rect.height) - 0.5) * -10;
+        const rotateY = ((x / rect.width) - 0.5) * 10;
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    });
+
+    // --- Button Ripple Effect ---
+    document.querySelectorAll('.btn-ripple').forEach(btn => {
+      btn.addEventListener('click', function (e) {
+        const circle = document.createElement('span');
+        const diameter = Math.max(this.clientWidth, this.clientHeight);
+        const rect = this.getBoundingClientRect();
+        circle.style.width = circle.style.height = `${diameter}px`;
+        circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
+        circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
+        circle.classList.add('ripple-wave');
+        const existing = this.querySelector('.ripple-wave');
+        if (existing) existing.remove();
+        this.appendChild(circle);
+      });
+    });
+
+    // --- Add to Calendar (.ics Download) ---
+    document.getElementById('add-calendar-btn').addEventListener('click', () => {
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Alan & Anita Wedding//EN',
+        'BEGIN:VEVENT',
+        'DTSTART:20271018T113000Z',
+        'DTEND:20271018T173000Z',
+        'SUMMARY:Alan & Anita Wedding Ceremony & Reception',
+        'DESCRIPTION:Join us in celebrating the wedding of Alan & Anita at The Palm Courtyard, Kochi.',
+        'LOCATION:The Palm Courtyard, Kochi, Kerala',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'alan-and-anita-wedding.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Calendar invite downloaded!');
+    });
+
+    // --- Share Invitation Button ---
+    document.getElementById('share-btn').addEventListener('click', async () => {
+      const shareData = {
+        title: 'Alan & Anita — Wedding Invitation',
+        text: 'You are warmly invited to celebrate the wedding of Alan & Anita on October 18, 2027 in Kochi!',
+        url: window.location.href
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+        } catch (err) {
+          // User cancelled share
+        }
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = window.location.href;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Invitation link copied!');
+      }
+    });
+
+    // --- Photo Gallery Lightbox ---
+    const galleryPhotos = [
+      { src: 'https://placehold.co/600x750/0f3d2e/dfbe7e?text=Alan+%26+Anita+I', caption: 'Golden Hour' },
+      { src: 'https://placehold.co/600x750/195440/faf7f2?text=Alan+%26+Anita+II', caption: 'The Promise' },
+      { src: 'https://placehold.co/600x750/c5a059/0f3d2e?text=Alan+%26+Anita+III', caption: 'Together Always' }
+    ];
+    let currentPhotoIdx = 0;
+    const lbModal = document.getElementById('lightbox-modal');
+    const lbImg = document.getElementById('lb-img');
+    const lbCaption = document.getElementById('lb-caption');
+
+    function openLightbox(idx) {
+      currentPhotoIdx = idx;
+      updateLightbox();
+      lbModal.classList.remove('hidden');
+      lbModal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      lbModal.classList.add('hidden');
+      lbModal.classList.remove('flex');
+    }
+
+    function updateLightbox() {
+      const item = galleryPhotos[currentPhotoIdx];
+      lbImg.style.opacity = '0';
+      setTimeout(() => {
+        lbImg.src = item.src;
+        lbImg.alt = item.caption;
+        lbCaption.textContent = item.caption;
+        lbImg.style.opacity = '1';
+      }, 150);
+    }
+
+    document.querySelectorAll('.gallery-item').forEach(btn => {
+      btn.addEventListener('click', () => openLightbox(Number(btn.dataset.index)));
+    });
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev').addEventListener('click', () => {
+      currentPhotoIdx = (currentPhotoIdx - 1 + galleryPhotos.length) % galleryPhotos.length;
+      updateLightbox();
+    });
+    document.getElementById('lb-next').addEventListener('click', () => {
+      currentPhotoIdx = (currentPhotoIdx + 1) % galleryPhotos.length;
+      updateLightbox();
+    });
+    lbModal.addEventListener('click', (e) => {
+      if (e.target === lbModal) closeLightbox();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (lbModal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') document.getElementById('lb-prev').click();
+      if (e.key === 'ArrowRight') document.getElementById('lb-next').click();
+    });
+
+    // --- Live Guest Wishes Wall (localStorage) ---
+    const WISHES_KEY = 'alan_anita_wedding_wishes_v1';
+    const starterWishes = [
+      { name: 'Riya & Dev', message: 'Wishing you a lifetime filled with warmth, laughter, and endless filter coffee mornings!' },
+      { name: 'Dr. Thomas & Family', message: 'May your journey together be blessed with grace, joy, and unwavering love.' },
+      { name: 'Ananya Nair', message: 'So excited to celebrate you both under the palms in Kochi! Counting down the days.' }
+    ];
+
+    function getWishes() {
+      try {
+        const stored = localStorage.getItem(WISHES_KEY);
+        return stored ? JSON.parse(stored) : starterWishes;
+      } catch {
+        return starterWishes;
+      }
+    }
+
+    function saveWishes(wishes) {
+      try {
+        localStorage.setItem(WISHES_KEY, JSON.stringify(wishes));
+      } catch {}
+    }
+
+    const wishesGrid = document.getElementById('wishes-grid');
+    function renderWishes(animateFirst = false) {
+      const wishes = getWishes();
+      wishesGrid.innerHTML = wishes.map((w, i) => `
+        <article class="${animateFirst && i === 0 ? 'wish-enter' : ''} bg-white/85 border border-gold/35 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <p class="font-serif italic text-lg text-emeraldDeep/90 leading-relaxed">&ldquo;${escapeHtml(w.message)}&rdquo;</p>
+          <p class="font-sans text-[11px] uppercase tracking-[0.2em] text-goldDark font-semibold mt-4">&mdash; ${escapeHtml(w.name)}</p>
+        </article>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    document.getElementById('wish-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('wish-name').value.trim();
+      const message = document.getElementById('wish-message').value.trim();
+      if (!name || !message) return;
+      const wishes = getWishes();
+      wishes.unshift({ name, message });
+      saveWishes(wishes);
+      renderWishes(true);
+      e.target.reset();
+      showToast('Thank you for your blessing!');
+    });
+
+    // 5. RSVP Modal Logic
+    const rsvpModal = document.getElementById('rsvp-modal');
+    const rsvpForm = document.getElementById('rsvp-form');
+    const rsvpFormContainer = document.getElementById('rsvp-form-container');
+    const rsvpSuccess = document.getElementById('rsvp-success');
+    const rsvpConfirmText = document.getElementById('rsvp-confirmation-text');
+
+    function openRsvpModal() {
+      rsvpModal.classList.remove('hidden');
+      rsvpModal.classList.add('flex');
+    }
+
+    function closeRsvpModal() {
+      rsvpModal.classList.add('hidden');
+      rsvpModal.classList.remove('flex');
+      setTimeout(() => {
+        rsvpFormContainer.classList.remove('hidden');
+        rsvpSuccess.classList.add('hidden');
+        rsvpForm.reset();
+      }, 250);
+    }
+
+    rsvpModal.addEventListener('click', (e) => {
+      if (e.target === rsvpModal) closeRsvpModal();
+    });
+
+    rsvpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('guest-name').value.trim();
+      const attendance = document.querySelector('input[name="attendance"]:checked').value;
+      const guests = document.getElementById('guest-count').value;
+      const note = document.getElementById('guest-note').value.trim();
+
+      if (attendance === 'Joyfully Accepts') {
+        rsvpConfirmText.textContent = `Thank you, ${name}! We've reserved ${guests} seat(s) for you.${note ? ` We noted: "${note}".` : ''} We can't wait to celebrate with you in Kochi!`;
+        launchConfetti(95);
+      } else {
+        rsvpConfirmText.textContent = `Thank you for letting us know, ${name}. You will be warmly missed on our special day.`;
+      }
+
+      rsvpFormContainer.classList.add('hidden');
+      rsvpSuccess.classList.remove('hidden');
+    });
+
+    // 6. Subtle Floating Audio Toggle (Tone.js)
+    const audioToggle = document.getElementById('audio-toggle');
+    const eqIcon = document.getElementById('eq-icon');
+    let isPlaying = false;
+    let ambientLoop = null;
+    let synth = null;
+
+    audioToggle.addEventListener('click', async () => {
+      isPlaying = !isPlaying;
+      eqIcon.classList.toggle('eq-playing', isPlaying);
+
+      try {
+        if (isPlaying) {
+          await Tone.start();
+          if (!synth) {
+            synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 1.5, decay: 1, sustain: 0.4, release: 2.5 }
+            }).toDestination();
+            synth.volume.value = -20;
+
+            const chords = [
+              ['C4', 'E4', 'G4', 'B4'],
+              ['A3', 'C4', 'E4', 'G4'],
+              ['F3', 'A3', 'C4', 'E4'],
+              ['G3', 'B3', 'D4', 'F4']
+            ];
+            let step = 0;
+            ambientLoop = new Tone.Loop(time => {
+              synth.triggerAttackRelease(chords[step % chords.length], '2n', time);
+              step++;
+            }, '1m').start(0);
+          }
+          Tone.Transport.start();
+        } else {
+          Tone.Transport.pause();
+        }
+      } catch (err) {
+        console.warn('Audio playback unavailable:', err);
+      }
+    });
+
+    window.onload = () => {
+      resizeCanvas();
+      initParticles();
+      animateParticles();
+      resizePetals();
+      initPetals();
+      animatePetals();
+      resizeConfetti();
+      renderWishes(false);
     };
   </script>
 </body>
